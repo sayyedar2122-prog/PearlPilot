@@ -24,38 +24,34 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Gradle
+      - name: Set up Gradle 9.2.0
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.14"
+          gradle-version: "9.2.0"
 
-      - name: Find and extract source ZIP
+      - name: Extract source ZIP
         run: |
+          mkdir -p project
           SOURCE_ZIP=$(find . -maxdepth 1 -type f -iname '*source*.zip' | head -n 1)
-
           if [ -z "$SOURCE_ZIP" ]; then
-            echo "Source ZIP not found in repository root."
+            echo "Source ZIP not found!"
             exit 1
           fi
-
-          mkdir project
           unzip -q "$SOURCE_ZIP" -d project
 
       - name: Build PearlPilot
         run: |
-          BUILD_FILE=$(find project -name build.gradle -o -name build.gradle.kts | head -n 1)
-
+          BUILD_FILE=$(find project -type f \( -name build.gradle -o -name build.gradle.kts \) | head -n 1)
           if [ -z "$BUILD_FILE" ]; then
-            echo "Gradle build file not found."
+            echo "Gradle build file not found!"
             exit 1
           fi
-
           cd "$(dirname "$BUILD_FILE")"
           gradle --no-daemon build
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: PearlPilot-JAR
+          name: PearlPilot-Fabric-1.21.11
           path: project/**/build/libs/*.jar
           if-no-files-found: error
